@@ -1,55 +1,53 @@
+require('dotenv').config();
+
 const express = require('express');
-const nodemailer = require('nodemailer');
-const bodyParser = require('body-parser');
-
-const app = express();
-const PORT = process.env.PORT || 3001;
 const cors = require('cors');
+const nodemailer = require('nodemailer');
 
-app.use(bodyParser.urlencoded({ extended: false }));
-app.use(bodyParser.json());
+const { PORT = 3001, MAIL_USER, MAIL_APP_PASSWORD, MAIL_TO = MAIL_USER, CORS_ORIGIN = 'http://localhost:5173' } = process.env;
 
-// Configuration de Nodemailer
+if (!MAIL_USER || !MAIL_APP_PASSWORD) {
+  console.error('MAIL_USER et MAIL_APP_PASSWORD doivent être définis (voir server/.env.example).');
+  process.exit(1);
+}
+
 const transporter = nodemailer.createTransport({
   service: 'gmail',
-  auth: {
-    user: 'valentinc.boury@gmail.com',
-    pass: 'vivxjslkapzqalef',
-  },
+  auth: { user: MAIL_USER, pass: MAIL_APP_PASSWORD },
 });
 
-app.use(cors());
+const app = express();
+app.use(cors({ origin: CORS_ORIGIN.split(',') }));
+app.use(express.json({ limit: '20kb' }));
 
-app.post('/send-email', (req, res) => {
-  const { name, email, message } = req.body;
+const isEmail = (value) => typeof value === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+const clean = (value, max) => String(value ?? '').replace(/[\r\n]+/g, ' ').trim().slice(0, max);
 
-  const mailOptions = {
-    from: email,
-    to: 'valentinc.boury@gmail.com',
-    subject: message,
-    text: `Name: ${name}\nEmail: ${email}\nMessage: ${message}`,
-  };
+app.post('/send-email', async (req, res) => {
+  const name = clean(req.body?.name, 100);
+  const email = clean(req.body?.email, 200);
+  const message = String(req.body?.message ?? '').trim().slice(0, 5000);
 
-  transporter.set("oauth2_provision_cb", (user, renew, callback) => {
-    let accessToken = userTokens[user];
-    if (!accessToken) {
-      return callback(new Error("Unknown user"));
-    } else {
-      return callback(null, accessToken);
-    }
-  });
+  if (!name || !isEmail(email) || !message) {
+    return res.status(422).json({ error: 'Nom, e-mail valide et message sont obligatoires.' });
+  }
 
-  transporter.sendMail(mailOptions, (error, info) => {
-    if (error) {
-      console.log("Error sending email:", error);
-      res.status(500).send('Error sending email');
-    } else {
-      console.log('Email sent: ' + info.response);
-      res.status(200).send('Email sent successfully');
-    }
-  });
+  try {
+    await transporter.sendMail({
+      // Gmail impose l'expéditeur authentifié ; l'adresse du visiteur passe en reply-to.
+      from: MAIL_USER,
+      replyTo: email,
+      to: MAIL_TO,
+      subject: `Nouveau message de ${name}`,
+      text: `Nom : ${name}\nE-mail : ${email}\n\n${message}`,
+    });
+    res.status(200).json({ ok: true });
+  } catch (error) {
+    console.error('Erreur d\'envoi :', error.message);
+    res.status(502).json({ error: 'Envoi impossible pour le moment.' });
+  }
 });
 
 app.listen(PORT, () => {
-  console.log(`Server is running on port ${PORT}`);
+  console.log(`Serveur d'e-mails sur le port ${PORT}`);
 });

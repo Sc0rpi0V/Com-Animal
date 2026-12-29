@@ -1,26 +1,21 @@
 {
-  "name": "server",
+  "name": "com-animal-mail-server",
   "version": "1.0.0",
-  "description": "mail server",
-  "main": "index.js",
+  "description": "Serveur d'envoi des messages du formulaire de contact",
+  "main": "server.js",
   "scripts": {
-    "test": "sender"
-  },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/Sc0rpi0V/React.git"
+    "start": "node server.js"
   },
   "keywords": [
     "Sc0rpi0V"
   ],
   "author": "Sc0rpi0V",
   "license": "ISC",
-  "bugs": {
-    "url": "https://github.com/Sc0rpi0V/React/issues"
-  },
-  "homepage": "https://github.com/Sc0rpi0V/React#readme",
   "dependencies": {
-    "express": "^4.18.2",
-    "nodemailer": "^6.9.4"
-  }
+    "cors": "^2.8.6",
+    "dotenv": "^16.6.1",
+    "express": "^5.3.0",
+    "nodemailer": "^11.4.1"
+  },
+  "private": true
 }

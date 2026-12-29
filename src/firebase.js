@@ -4,13 +4,14 @@ import { initializeApp } from 'firebase/app';
 import { getFirestore } from 'firebase/firestore';
 import { getAuth } from 'firebase/auth';
 
+// Configuration web Firebase, fournie par les variables d'environnement (voir .env.example).
 const firebaseConfig = {
-    apiKey: "AIzaSyBPKGpfLZXpPfTiVx6Ra30GxGe6fZTP-RU",
-    authDomain: "react-local-15974.firebaseapp.com",
-    projectId: "react-local-15974",
-    storageBucket: "react-local-15974.appspot.com",
-    messagingSenderId: "1013823166109",
-    appId: "1:1013823166109:web:5136b81c94510649f16674"
+    apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
+    authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
+    projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
+    storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
+    messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
+    appId: import.meta.env.VITE_FIREBASE_APP_ID
 };
 
 const app = initializeApp(firebaseConfig);
