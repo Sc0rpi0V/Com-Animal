@@ -206,8 +206,8 @@ const Ecommerce = ({addToCart}) => {
                             </div>
                         </div>
                         {/* <div className="see-more-details">
-                            <button className="more-details-btn" href={card.link}>
-                                <a href={card.link} className="add-link">{t('seeMore')}</a>
+                            <button className="more-details-btn" type="button">
+                                <Link to={card.link} className="add-link">{t('seeMore')}</Link>
                             </button>
                         </div> */}
                         <div className="add-cart button">

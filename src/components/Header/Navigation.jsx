@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import "./style/Navigation.css";
 import logo from "../../img/logo.jpeg";
-import { NavLink } from "react-router-dom";
+import { NavLink, Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faFacebook, faWhatsapp, faInstagram} from "@fortawesome/free-brands-svg-icons";
@@ -84,11 +84,11 @@ const Navigation = () => {
             </div>
             <div className="principal-nav">
                 <ul>
-                    <li><a href="/" className="link-navigation" >{t('home')}</a></li>
-                    <li><a href="/descriptionaboutme" className="link-navigation" >{t('about')}</a></li>
-                    <li><a href="/exercice" className="link-navigation" >{t('exercice')}</a></li>
-                    {user ? null : ( <li><a href="/auth" className="link-navigation" >{t('login')}</a></li>)}
-                    {user ? ( <li><a href="/account" className="link-navigation">{t('myAccount')}</a></li> ) : null}
+                    <li><Link to="/" className="link-navigation" >{t('home')}</Link></li>
+                    <li><Link to="/descriptionaboutme" className="link-navigation" >{t('about')}</Link></li>
+                    <li><Link to="/exercice" className="link-navigation" >{t('exercice')}</Link></li>
+                    {user ? null : ( <li><Link to="/auth" className="link-navigation" >{t('login')}</Link></li>)}
+                    {user ? ( <li><Link to="/account" className="link-navigation">{t('myAccount')}</Link></li> ) : null}
                     {user ? ( <Disconnect /> ) : null}
                 </ul>
             </div>

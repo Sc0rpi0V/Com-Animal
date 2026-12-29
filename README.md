@@ -72,6 +72,9 @@ firebase deploy --only firestore:rules
 
 ## Déploiement
 
+- **GitHub Pages** (gratuit) : `npm run deploy` compile le site avec la configuration de `.env.local` et le publie
+  sur la branche `gh-pages`, servie sur <https://sc0rpi0v.github.io/Com-Animal/>. Ajouter `sc0rpi0v.github.io`
+  aux domaines autorisés de Firebase Authentication pour que la connexion fonctionne en ligne.
 - **Front** : Netlify (`netlify.toml`, `public/_redirects`) ou Vercel (`vercel.json`) ; définir les variables
   `VITE_FIREBASE_*` et `VITE_MAIL_API_URL` dans l'interface de l'hébergeur.
 - **Serveur d'e-mails** : n'importe quel hébergeur Node (Render, Railway, Fly.io…), avec les variables de

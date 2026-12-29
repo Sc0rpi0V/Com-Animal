@@ -1,4 +1,5 @@
 import React from "react";
+import { Link } from "react-router-dom";
 import './style/Description.css';
 import CoverOrehus from "./src/img-cat.jpeg";
 import WorkHard from "./src/cover-jeveuxdeshits.jpg";
@@ -14,16 +15,16 @@ const Description = () => {
                 <h4>{t('description')}</h4>
                 <div className="onfirst-descriptions">
                     <article>
-                        <a href="/descriptionaboutme"><img src={CoverOrehus} alt="cover orehus"></img></a>
+                        <Link to="/descriptionaboutme"><img src={CoverOrehus} alt="cover orehus"></img></Link>
                         <h5>{t('whoami')}</h5>
                         <p>{t('descriptionFirst')}</p>
-                        <a className="see-more" href="/descriptionaboutme">{t('seeMore')}</a>
+                        <Link className="see-more" to="/descriptionaboutme">{t('seeMore')}</Link>
                     </article>
                     <article>
-                        <a href="/viewwork"><img src={WorkHard} alt="cover hard work"></img></a>
+                        <Link to="/viewwork"><img src={WorkHard} alt="cover hard work"></img></Link>
                         <h5>{t('whatido')}</h5>
                         <p>{t('descriptionSecond')}</p>
-                        <a className="see-more" href="/viewwork">{t('seeMore')}</a>
+                        <Link className="see-more" to="/viewwork">{t('seeMore')}</Link>
                     </article>
                 </div>
             <div className="onfirst-line"></div>

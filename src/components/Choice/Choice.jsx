@@ -1,4 +1,5 @@
 import React from "react";
+import { Link } from "react-router-dom";
 import './style/Choice.css';
 import About from './src/icone-about.svg';
 import Chat from './src/icone-chat.svg';
@@ -14,19 +15,19 @@ const Choice = () => {
         <section className="choice">
             <div className="card-choice">
                 <img src={About} alt="About"></img>
-                <a href="/descriptionaboutme">{t('aboutMe')}</a>
+                <Link to="/descriptionaboutme">{t('aboutMe')}</Link>
             </div>
             <div className="card-choice">
                 <img src={Chat} alt="Chat"></img>
-                <a href="/contactme">{t('contactMe')}</a>
+                <Link to="/contactme">{t('contactMe')}</Link>
             </div>
             <div className="card-choice">
                 <img src={Codes} alt="Codes"></img>
-                <a href="/exercice">{t('seeMyExercices')}</a>
+                <Link to="/exercice">{t('seeMyExercices')}</Link>
             </div>
             <div className="card-choice">
                 <img src={Mobile} alt="Calendar"></img>
-                <a href="/projectlist">{t('calendar')}</a>
+                <Link to="/projectlist">{t('calendar')}</Link>
             </div>
         </section>
     );

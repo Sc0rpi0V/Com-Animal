@@ -1,4 +1,5 @@
 import React from "react";
+import { Link } from "react-router-dom";
 import './style/Header.css';
 import { useTranslation } from "react-i18next";
 import { useAuth } from "../../AuthContext";
@@ -15,9 +16,9 @@ const Header = () => {
       <hr />
       <p>{t('headerAnimCom')}</p>
       <div className="home-btns">
-        <a href="/descriptionaboutcom" className="home-btn home-btn1" rel="noopener noreferrer">{t('aboutCom')}</a>
-        <a href="/contactme" className="home-btn home-btn2" rel="noopener noreferrer">{t('contactMe')}</a>
-        {user ? (<a href="/showecommerce" className="home-btn home-btn3" rel="noopener noreferrer">{t('training')}</a>) : null}
+        <Link to="/descriptionaboutcom" className="home-btn home-btn1" rel="noopener noreferrer">{t('aboutCom')}</Link>
+        <Link to="/contactme" className="home-btn home-btn2" rel="noopener noreferrer">{t('contactMe')}</Link>
+        {user ? (<Link to="/showecommerce" className="home-btn home-btn3" rel="noopener noreferrer">{t('training')}</Link>) : null}
       </div>
     </header>
   );
