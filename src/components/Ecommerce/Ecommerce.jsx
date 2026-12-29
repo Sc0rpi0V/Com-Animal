@@ -1,9 +1,11 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { onAuthStateChanged } from "firebase/auth";
 import './style/Ecommerce.css';
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faStar, faShoppingCart } from "@fortawesome/free-solid-svg-icons";
-import { db } from "../../firebase"; 
-import { addDoc, collection } from 'firebase/firestore';
+import { auth } from "../../firebase";
+import { addToUserCart, getUserCart } from "../../cart";
 import { useTranslation } from "react-i18next";
 import ConnectionImage from "../Formation/img/Connection.avif";
 import SilentPhoto from "../Formation/img/Silent.webp";
@@ -125,36 +127,54 @@ const Ecommerce = ({addToCart}) => {
     ]);
 
     const [cartCount, setCartCount] = useState(0);
+    const [currentUser, setCurrentUser] = useState(null);
+    const [feedback, setFeedback] = useState("");
+    const navigate = useNavigate();
+
+    useEffect(() => {
+        const unsubscribe = onAuthStateChanged(auth, async (user) => {
+            setCurrentUser(user);
+            if (user) {
+                try {
+                    setCartCount((await getUserCart(user.uid)).length);
+                } catch (error) {
+                    console.error("Lecture du panier impossible :", error);
+                }
+            } else {
+                setCartCount(0);
+            }
+        });
+        return () => unsubscribe();
+    }, []);
 
     const handleAddToCart = async (index) => {
+        if (!currentUser) {
+            navigate("/auth");
+            return;
+        }
+
         const card = cardsData[index];
-        addToCart(card);
-
-        setCartItems([...cartItems, card]);
-
-        setCartCount(cartCount + 1);
 
         try {
-            await addDoc(collection(db, 'cart'), {
-                name: card.name,
-                description: card.description,
-                duration: card.duration,
-                price: card.price,
-                image: card.image,
-            });
-            console.log('Article ajouté au panier avec succès.');
+            await addToUserCart(currentUser.uid, card);
+            addToCart?.(card);
+            setCartItems([...cartItems, card]);
+            setCartCount((count) => count + 1);
+            setFeedback(t("cartAdded"));
         } catch (error) {
-            console.error('Erreur lors de l\'ajout de l\'article au panier : ', error);
+            console.error("Erreur lors de l'ajout au panier :", error);
+            setFeedback(t("cartError"));
         }
     };
 
     return (
         <>
             <h4>{t('formationsEcommerce')}</h4>
-            <a href="/panier" className="cart-container">
+            <Link to="/panier" className="cart-container" aria-label={t("basketSummary")}>
                 <FontAwesomeIcon icon={faShoppingCart} className="cart-icon" size="2x" />
                 <span className="cart-count">{cartCount}</span>
-            </a>
+            </Link>
+            {feedback && <p className="cart-feedback" role="status">{feedback}</p>}
             <div className="container-ecommerce">
                 {cardsData.map((card, index) => (
                     <div key={index} className="card-ecommerce">

@@ -1,70 +1,92 @@
-# Getting Started with Create React App
+# AnimalCom — site de communication animale (React + Firebase)
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+Site vitrine et espace membre pour une formatrice en communication animale : présentation de la discipline,
+parcours d'exercices guidés, catalogue de formations avec panier, prise de rendez-vous, formulaire de contact
+et compte utilisateur. Site bilingue **français / anglais**.
 
-## Available Scripts
+![Accueil](screenshots/accueil.png)
 
-In the project directory, you can run:
+## Fonctionnalités
 
-### `npm start`
+- **Découverte** : présentation de la communication animale et de la formatrice.
+- **Exercices guidés** en 5 étapes (ancrage, ouverture du cœur, relaxation, connexion, échanges sensoriels).
+- **10 modules de formation** détaillés, avec un catalogue et un **panier propre à chaque membre** (Firestore).
+- **Espace membre** (Firebase Authentication) : inscription, connexion, profil, adresse, mot de passe, formations.
+- **Prise de rendez-vous** via un calendrier.
+- **Contact** : formulaire validé côté client et côté serveur, envoyé par un petit serveur Node (`server/`).
+- **Traductions** FR/EN avec i18next ; un test vérifie que chaque texte utilisé existe dans les deux langues.
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+| Formations | Exercice guidé |
+|---|---|
+| ![Formations](screenshots/formations.png) | ![Exercice](screenshots/exercice-ancrage.png) |
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+| Contact | Connexion |
+|---|---|
+| ![Contact](screenshots/contact.png) | ![Connexion](screenshots/connexion.png) |
 
-### `npm test`
+## Stack
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+| | |
+|---|---|
+| Front | React 18, React Router 7, i18next, Font Awesome, react-calendar |
+| Build | Vite 7 |
+| Données | Firebase Authentication + Cloud Firestore (règles dans `firestore.rules`) |
+| E-mails | Node.js, Express 5, Nodemailer (`server/`) |
+| Tests | Vitest, Testing Library |
 
-### `npm run build`
+## Installation
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+Prérequis : Node.js 20.19+ et un projet Firebase (Authentication e-mail/mot de passe + Firestore).
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+```bash
+npm install
+cp .env.example .env.local     # renseigner la configuration web Firebase
+npm run dev                    # http://localhost:5173
+```
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+Serveur d'e-mails (facultatif, pour le formulaire de contact) :
 
-### `npm run eject`
+```bash
+cd server
+npm install
+cp .env.example .env           # compte Gmail + mot de passe d'application
+npm start                      # http://localhost:3001
+```
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+Autres commandes :
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+```bash
+npm test          # tests
+npm run build     # build de production dans dist/
+npm run preview   # sert le build localement
+```
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+## Firestore
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+Les règles de sécurité sont versionnées dans `firestore.rules` : chaque membre ne lit et n'écrit que son profil
+(`Users/{uid}`) et son panier (`Users/{uid}/cart`). Pour les publier :
 
-## Learn More
+```bash
+firebase deploy --only firestore:rules
+```
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+## Déploiement
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+- **Front** : Netlify (`netlify.toml`, `public/_redirects`) ou Vercel (`vercel.json`) ; définir les variables
+  `VITE_FIREBASE_*` et `VITE_MAIL_API_URL` dans l'interface de l'hébergeur.
+- **Serveur d'e-mails** : n'importe quel hébergeur Node (Render, Railway, Fly.io…), avec les variables de
+  `server/.env.example` et `CORS_ORIGIN` = l'URL du site.
 
-### Code Splitting
+## Structure
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+```
+src/
+  components/     sections du site (formations, exercices, compte, panier, contact…)
+  views/          pages
+  cart.js         accès au panier Firestore de l'utilisateur
+  firebase.js     initialisation Firebase (variables d'environnement)
+  i18n.jsx        traductions FR / EN
+  __tests__/      tests Vitest
+server/           serveur d'envoi des messages de contact
+firestore.rules   règles de sécurité Firestore
+```

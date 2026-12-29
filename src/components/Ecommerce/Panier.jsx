@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from 'react';
-import { collection, getDocs, deleteDoc, doc } from 'firebase/firestore';
+import { onAuthStateChanged } from 'firebase/auth';
 import './style/Panier.css';
-import { db } from "../../firebase"; 
+import { auth } from "../../firebase";
+import { cartTotal, getUserCart, removeFromUserCart } from "../../cart";
 import { useTranslation } from "react-i18next";
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 
 const Panier = () =>  {
     const [cartItems, setCartItems] = useState([]);
@@ -11,36 +12,34 @@ const Panier = () =>  {
     const [totalPrice, setTotalPrice] = useState(0);
     const [quantities, setQuantities] = useState({});
     const navigate = useNavigate();
+    const [currentUser, setCurrentUser] = useState(undefined);
+    const [loadError, setLoadError] = useState(false);
 
     const { t } = useTranslation();
 
     useEffect(() => {
-        const fetchCartItems = async () => {
-            const cartCollection = collection(db, 'cart');
-            const querySnapshot = await getDocs(cartCollection);
-            const items = [];
-            let totalPrice = 0;
+        const unsubscribe = onAuthStateChanged(auth, async (user) => {
+            setCurrentUser(user);
+            if (!user) return;
 
-            querySnapshot.forEach((doc) => {
-                const data = doc.data();
-                items.push({ id: doc.id, ...data, image: data.image });
-                totalPrice += data.price;
-            });
-
-            setCartItems(items);
-            setTotalPrice(totalPrice);
-            setQuantities(calculateInitialQuantities(items));
-
-            if (items.length > 0) {
-                handleItemSelection(items[0]);
+            try {
+                const items = await getUserCart(user.uid);
+                setCartItems(items);
+                setTotalPrice(cartTotal(items));
+                setQuantities(calculateInitialQuantities(items));
+                if (items.length > 0) {
+                    handleItemSelection(items[0]);
+                }
+            } catch (error) {
+                console.error('Lecture du panier impossible :', error);
+                setLoadError(true);
             }
-        };
+        });
 
-        fetchCartItems();
+        return () => unsubscribe();
     }, []);
 
     const handleItemSelection = (item) => {
-        console.log("Selected Item:", item);
         setSelectedItem(item);
     };
 
@@ -97,8 +96,7 @@ const Panier = () =>  {
             const removedItemQuantity = quantities[itemId] || 1;
 
             // Suppression de l'article de la base de données
-            await deleteDoc(doc(db, 'cart', itemId));
-            console.log('Formation retirée du panier avec succès.');
+            await removeFromUserCart(currentUser.uid, itemId);
 
             // Mise à jour des éléments du panier après suppression
             const updatedCartItems = cartItems.filter(item => item.id !== itemId);
@@ -120,9 +118,24 @@ const Panier = () =>  {
         }
     };
 
+    if (currentUser === undefined) {
+        return <p className="panier-message">{t('loading')}</p>;
+    }
+
+    if (currentUser === null) {
+        return (
+            <div className="panier-message">
+                <h1 className='title'>{t('basketSummary')}</h1>
+                <p>{t('cartLoginRequired')}</p>
+                <Link to="/auth" className="panier-login">{t('logIn')}</Link>
+            </div>
+        );
+    }
+
     return (
         <>
             <h1 className='title'>{t('basketSummary')}</h1>
+            {loadError && <p className="panier-message" role="alert">{t('cartError')}</p>}
             <div className="panier">
                 <div className="panier-info">
                     <ul>
