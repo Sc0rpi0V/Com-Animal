@@ -3,9 +3,6 @@
 // Copy and paste the following code into the file:
 import React from "react";
 import { Route, Routes } from "react-router-dom";
-import Register from "./views/Register";
-import About from "./views/About";
-// import CreditCardForm from "./views/CreditCardForm";
 import Home from "./views/Home";
 import Settings from "./views/Settings";
 import NotFound from "./views/NotFound";
@@ -65,8 +62,6 @@ const Router = () => {
             <Route exact path="projectlist" element={<MyCalendar />} />
             <Route exact path="/viewwork" element={<ViewWork />} />
             <Route exact path="/contactme" element={<ContactMeInfo />} />
-            <Route exact path="/register" element={<Register />} />
-            <Route exact path="/about" element={<About />} />
             <Route exact path="/showecommerce" element={<ShowEcommerce />} />
             <Route exact path="/panier" element={<Panier />} />
             <Route exact path="/foundationanimalcom" element={<FoundationAnimalCom />} />
@@ -79,7 +74,6 @@ const Router = () => {
             <Route exact path="/ethicsrespect" element={<EhticsRespect />} />
             <Route exact path="/ressourcestools" element={<RessourcesTools />} />
             <Route exact path="/conclusionmodule" element={<ConclusionModule />} />
-            {/* <Route path="/dashboard/payments" element={<CreditCardForm />} /> */}
             <Route exact path="/settings" element={<Settings />} />
             <Route exact path="*" element={<NotFound />} />
         </Routes>
