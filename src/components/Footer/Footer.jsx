@@ -10,7 +10,7 @@ const Footer = () => {
   return (
     <footer>
       <div className="footer">
-       <p className='text-footer'> Copyright &copy; {t('madeby')} Boury Valentin - 2022. </p>
+       <p className='text-footer'> Copyright &copy; {t('madeby')} Boury Valentin - {new Date().getFullYear()}. </p>
       </div>
     </footer>
   );

@@ -4,7 +4,7 @@ import { signInWithEmailAndPassword, onAuthStateChanged, setPersistence, browser
 import { query, where, getDocs, collection } from 'firebase/firestore';
 import './style/LogIn.css';
 import { useAuth } from '../../AuthContext';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 
 const LogIn = () => {
   const [email, setEmail] = useState('');
@@ -90,7 +90,7 @@ const LogIn = () => {
         </div>
         <div className="bottom-form">
           <div className="account">Don't have an account ?</div>
-          <a href="/authconfirm" className="signup">Sign Up</a>
+          <Link to="/authconfirm" className="signup">Sign Up</Link>
         </div>
       </form>
     </div>

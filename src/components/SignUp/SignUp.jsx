@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Link } from "react-router-dom";
 import { auth, firestore } from '../../firebase'; 
 import { createUserWithEmailAndPassword , updatePassword} from 'firebase/auth';
 import { doc, setDoc } from 'firebase/firestore';
@@ -119,7 +120,7 @@ const SignUp = () => {
         </div>
         <div className="bottom-form">
           <div className="account">{t('haveAccount')}</div>
-          <a href="/auth" className="login">{t('login')}</a>
+          <Link to="/auth" className="login">{t('login')}</Link>
         </div>
       </form>
     </div>
